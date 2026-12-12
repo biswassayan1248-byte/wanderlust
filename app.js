@@ -4,6 +4,7 @@ const mongoose = require("mongoose");
 const path = require("path");
 const methodOverride = require("method-override");
 const ejsMate = require("ejs-mate");
+const cors = require("cors");
 
 if(process.env.NODE_ENV !== "production"){
     require('dotenv').config();
@@ -15,11 +16,19 @@ if(process.env.NODE_ENV !== "production"){
 
 // const Listing = require("./models/lisiting.js");
 // const Review = require("./models/reviews.js");
+app.use(cors({
+    origin: "http://localhost:5173",
+    credentials: true,
+    methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+    allowedHeaders: ["Content-Type"]
+}));
+app.use(express.json());
 app.use(express.urlencoded({extended:true}));
 
 const listingRoute = require("./Routes/listings.js");
 const reviewRoute = require("./Routes/reviews.js");
 const userRoute = require("./Routes/user.js");
+const apiRoute = require("./Routes/api.js");
 const Session = require("express-session");
 const flash = require("connect-flash");
 const passport = require("passport");
@@ -47,14 +56,6 @@ const sessionOption ={
     }
     
 };
-
-main()
-.then(()=>{
-    console.log("connection to db")
-}).catch((err)=>{
-    console.log(err);
-});
-
 
 async function main() {
     await mongoose.connect("mongodb://127.0.0.1:27017/wanderlust");
@@ -91,6 +92,10 @@ app.use((req, res, next)=>{
 app.use("/listings", listingRoute);
 app.use("/listings/:id/reviews", reviewRoute);
 app.use("/user", userRoute);
+app.use("/api", apiRoute);
+app.use("/api", (req, res) => {
+    res.status(404).json({ error: "API endpoint not found" });
+});
 
 
 
@@ -121,14 +126,32 @@ app.use("/user", userRoute);
 
 app.use((err, req, res, next)=>{
     let{status=500 , message="something went wrong"}= err;
+    if (req.path.startsWith("/api/") || req.path === "/api") {
+        return res.status(status).json({ error: message });
+    }
     res.status(status).send(message);
     // res.send("something went wrong");
 });
 
 
 
+const port = Number(process.env.PORT) || 8080;
+const host = process.env.HOST || "0.0.0.0";
+
+if (require.main === module) {
+    main()
+        .then(() => {
+            console.log("connection to db");
+            app.listen(port, host, () => {
+                console.log(`server is running at http://${host}:${port}`);
+            });
+        })
+        .catch((err) => {
+            console.error("Unable to connect to MongoDB", err);
+            process.exitCode = 1;
+        });
+}
+
+module.exports = app;
 
 
-app.listen(8080,()=>{
-    console.log("server is running");
-});

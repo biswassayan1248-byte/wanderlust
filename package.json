@@ -13,6 +13,7 @@
   "dependencies": {
     "cloudinary": "^1.41.3",
     "connect-flash": "^0.1.1",
+    "cors": "^2.8.6",
     "dotenv": "^18.0.5",
     "ejs": "^6.0.1",
     "ejs-mate": "^4.0.0",
