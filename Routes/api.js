@@ -1,9 +1,8 @@
 const express = require("express");
 const multer = require("multer");
 const passport = require("passport");
-const cloudinary = require("cloudinary").v2;
-const { CloudinaryStorage } = require("multer-storage-cloudinary");
 const wrapAsync = require("../utils/warpAsync");
+const { storage } = require("../cloudConfig");
 const {
     requireLogin,
     requireListingOwner,
@@ -14,18 +13,6 @@ const {
 const apiController = require("../controlllers/api");
 
 const router = express.Router();
-cloudinary.config({
-    cloud_name: process.env.CLOUD_NAME,
-    api_key: process.env.CLOUD_API_KEY,
-    api_secret: process.env.CLOUD_API_SECRET
-});
-const storage = new CloudinaryStorage({
-    cloudinary,
-    params: {
-        folder: "wanderlust_Dev",
-        allowedFormats: ["jpg", "png", "jpeg"]
-    }
-});
 const upload = multer({ storage });
 const listingImage = upload.single("listing[image]");
 

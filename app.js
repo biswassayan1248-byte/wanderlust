@@ -1,13 +1,40 @@
 const express = require("express");
 const app = express();
 const mongoose = require("mongoose");
+const { randomBytes } = require("crypto");
 const path = require("path");
 const methodOverride = require("method-override");
 const ejsMate = require("ejs-mate");
 const cors = require("cors");
+const { MongoStore } = require("connect-mongo");
 
 if(process.env.NODE_ENV !== "production"){
     require('dotenv').config();
+}
+
+const isProduction = process.env.NODE_ENV === "production";
+const clientUrl = (process.env.CLIENT_URL || "").trim().replace(/\/+$/, "");
+const corsOrigins = [
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",
+    ...(clientUrl ? [clientUrl] : [])
+];
+const localMongoUrl = `mongodb://${process.env.LOCAL_MONGODB_HOST || "127.0.0.1"}:${process.env.LOCAL_MONGODB_PORT || "27017"}/${process.env.LOCAL_MONGODB_DATABASE || "wanderlust"}`;
+const databaseUrl = process.env.ATLASDB_URL === undefined
+    ? localMongoUrl
+    : process.env.ATLASDB_URL;
+const sessionSecret = process.env.SESSION_SECRET?.trim() || (
+    isProduction ? null : randomBytes(32).toString("hex")
+);
+
+if (isProduction && !process.env.ATLASDB_URL?.trim()) {
+    throw new Error("ATLASDB_URL must be configured in production");
+}
+if (isProduction && !clientUrl) {
+    throw new Error("CLIENT_URL must be configured in production");
+}
+if (!sessionSecret) {
+    throw new Error("SESSION_SECRET must be configured in production");
 }
 
 // const wrapAsync = require("./utils/warpAsync.js");
@@ -17,7 +44,7 @@ if(process.env.NODE_ENV !== "production"){
 // const Listing = require("./models/lisiting.js");
 // const Review = require("./models/reviews.js");
 app.use(cors({
-    origin: ["http://localhost:5173", "http://127.0.0.1:5173"],
+    origin: corsOrigins,
     credentials: true,
     methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
     allowedHeaders: ["Content-Type"]
@@ -45,20 +72,28 @@ app.use(express.static(path.join(__dirname, "/public")));
 
 
 
+const sessionStore = MongoStore.create({
+    mongoUrl: databaseUrl,
+    collectionName: "sessions",
+    ttl: 60 * 60 * 24 * 7
+});
+
+app.set("trust proxy", 1);
 const sessionOption ={
-    secret :"mysupersecretcode",
+    secret: sessionSecret,
+    store: sessionStore,
     resave: false,
-    saveUninitialized: true,
-    cookie :{
+    saveUninitialized: false,
+    cookie: {
         httpOnly: true,
-        expires: Date.now() + 1000 * 60 * 60 * 24 * 7,
-        maxAge: 1000 * 60 * 60 * 24 * 7
+        maxAge: 1000 * 60 * 60 * 24 * 7,
+        secure: isProduction,
+        sameSite: isProduction ? "none" : "lax"
     }
-    
 };
 
 async function main() {
-    await mongoose.connect("mongodb://127.0.0.1:27017/wanderlust");
+    await mongoose.connect(databaseUrl);
 
 };
 app.get("/", (req, res)=>{
@@ -135,16 +170,15 @@ app.use((err, req, res, next)=>{
 
 
 
-const port = Number(process.env.PORT) || 5000;
-const host = process.env.HOST || "0.0.0.0";
+const PORT = process.env.PORT || 5000;
 
 if (require.main === module) {
-    console.log(`Starting Wanderlust API on ${host}:${port}`);
+    console.log(`Starting Wanderlust API on 0.0.0.0:${PORT}`);
     main()
         .then(() => {
             console.log("connection to db");
-            app.listen(port, host, () => {
-                console.log(`server is running at http://localhost:${port}`);
+            app.listen(PORT, "0.0.0.0", () => {
+                console.log(`server is running at http://localhost:${PORT}`);
             });
         })
         .catch((err) => {

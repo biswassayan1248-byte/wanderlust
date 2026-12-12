@@ -1,6 +1,5 @@
 const cloudinary = require("cloudinary").v2;
-const CloudinaryStorage = require("multer-storage-cloudinary");
-const { param } = require("./Routes/listings");
+const CloudinaryStorage = require("./utils/cloudinaryStorage");
 
 
 cloudinary.config({
@@ -11,11 +10,11 @@ cloudinary.config({
 
 
 const storage = new CloudinaryStorage({
-    cloudinary:cloudinary,
-    params :{
-      folder:"wanderlust_Dev",
-    allowedFormats:["jpg","png","jpeg"]
-    },
+    cloudinary,
+    params: {
+        folder: "wanderlust_Dev",
+        allowed_formats: ["jpg", "png", "jpeg"]
+    }
 });
 
 
