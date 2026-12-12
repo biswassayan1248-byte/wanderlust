@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Heart, SlidersHorizontal, Star } from 'lucide-react'
+import { Link } from 'react-router-dom'
 import api from '../api'
 
 function ListingsIndex({ searchTerm }) {
@@ -113,9 +114,9 @@ function ListingsIndex({ searchTerm }) {
             const location = [listing.location, listing.country].filter(Boolean).join(', ')
 
             return (
-              <a
+              <Link
                 key={listing._id}
-                href={`http://localhost:5000/listings/${listing._id}`}
+                to={`/listings/${listing._id}`}
                 className="group min-w-0 text-inherit no-underline"
               >
                 <div className="relative aspect-[1.08/1] overflow-hidden rounded-2xl bg-slate-100">
@@ -157,7 +158,7 @@ function ListingsIndex({ searchTerm }) {
                 <p className="mt-0.5 text-xs text-slate-500">
                   {includeTax ? 'incl. 18% GST' : '+18% GST'}
                 </p>
-              </a>
+              </Link>
             )
           })}
         </div>

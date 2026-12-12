@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Globe2, Menu, Search, X } from 'lucide-react'
+import { Link } from 'react-router-dom'
 
 const backendBaseUrl = 'http://localhost:5000'
 
@@ -9,14 +10,14 @@ function Navbar({ searchTerm, onSearchChange }) {
   return (
     <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur">
       <div className="mx-auto flex h-[82px] max-w-[1440px] items-center justify-between gap-5 px-5 sm:px-8 lg:px-12">
-        <a
-          href="/"
+        <Link
+          to="/"
           className="flex shrink-0 items-center gap-2 text-[#ff385c] no-underline"
           aria-label="Wanderlust home"
         >
           <Globe2 size={32} strokeWidth={2.6} />
           <span className="hidden text-[22px] font-bold tracking-tight sm:inline">wanderlust</span>
-        </a>
+        </Link>
 
         <label className="mx-auto flex h-12 w-full max-w-[440px] items-center rounded-full border border-slate-200 bg-white px-4 shadow-sm transition hover:shadow-md focus-within:ring-2 focus-within:ring-[#ff385c]/20">
           <Search className="mr-3 shrink-0 text-[#ff385c]" size={19} aria-hidden="true" />
@@ -34,12 +35,12 @@ function Navbar({ searchTerm, onSearchChange }) {
         </label>
 
         <nav className="hidden shrink-0 items-center gap-1 md:flex" aria-label="Main navigation">
-          <a
-            href={`${backendBaseUrl}/listings/new`}
+          <Link
+            to="/listings/new"
             className="rounded-full px-4 py-3 text-sm font-semibold text-slate-700 no-underline transition hover:bg-slate-100"
           >
             Create listing
-          </a>
+          </Link>
           <div className="ml-1 flex items-center gap-1 rounded-full border border-slate-200 p-1 shadow-sm">
             <a
               href={`${backendBaseUrl}/user/login`}
@@ -69,12 +70,12 @@ function Navbar({ searchTerm, onSearchChange }) {
 
       {menuOpen && (
         <nav className="border-t border-slate-100 bg-white px-5 py-3 shadow-lg md:hidden" aria-label="Mobile navigation">
-          <a
-            href={`${backendBaseUrl}/listings/new`}
+          <Link
+            to="/listings/new"
             className="block rounded-lg px-3 py-3 text-sm font-semibold text-slate-700 no-underline hover:bg-slate-50"
           >
             Create listing
-          </a>
+          </Link>
           <a
             href={`${backendBaseUrl}/user/login`}
             className="block rounded-lg px-3 py-3 text-sm font-semibold text-slate-700 no-underline hover:bg-slate-50"
