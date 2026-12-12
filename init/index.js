@@ -1,19 +1,25 @@
 const mongoose = require("mongoose");
+require("dotenv").config();
 const initdata = require("./data.js");
 
 const Listing = require("../models/lisiting.js");
 
-main()
-.then(()=>{
-    console.log("connection to db");
-}).catch((err)=>{
-    console.log(err);
-});
-
+const localMongoUrl = `mongodb://${process.env.LOCAL_MONGODB_HOST || "127.0.0.1"}:${process.env.LOCAL_MONGODB_PORT || "27017"}/${process.env.LOCAL_MONGODB_DATABASE || "wanderlust"}`;
+const databaseUrl = process.env.ATLASDB_URL === undefined
+    ? localMongoUrl
+    : process.env.ATLASDB_URL;
 
 async function main() {
-     await mongoose.connect("mongodb://127.0.0.1:27017/wanderlust");
-
+    try {
+        await mongoose.connect(databaseUrl);
+        console.log("connection to db");
+        await initDB();
+    } catch (err) {
+        console.error("Unable to seed database", err);
+        process.exitCode = 1;
+    } finally {
+        await mongoose.disconnect();
+    }
 }
 
 const initDB = async()=>{
@@ -27,4 +33,4 @@ const initDB = async()=>{
     console.log("data was saved");
 };
 
-    initDB();
+main();
