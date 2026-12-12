@@ -17,7 +17,7 @@ if(process.env.NODE_ENV !== "production"){
 // const Listing = require("./models/lisiting.js");
 // const Review = require("./models/reviews.js");
 app.use(cors({
-    origin: "http://localhost:5173",
+    origin: ["http://localhost:5173", "http://127.0.0.1:5173"],
     credentials: true,
     methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
     allowedHeaders: ["Content-Type"]
@@ -135,15 +135,16 @@ app.use((err, req, res, next)=>{
 
 
 
-const port = Number(process.env.PORT) || 8080;
+const port = Number(process.env.PORT) || 5000;
 const host = process.env.HOST || "0.0.0.0";
 
 if (require.main === module) {
+    console.log(`Starting Wanderlust API on ${host}:${port}`);
     main()
         .then(() => {
             console.log("connection to db");
             app.listen(port, host, () => {
-                console.log(`server is running at http://${host}:${port}`);
+                console.log(`server is running at http://localhost:${port}`);
             });
         })
         .catch((err) => {
