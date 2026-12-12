@@ -1,10 +1,13 @@
-import { BrowserRouter, Route, Routes } from 'react-router-dom'
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { useState } from 'react'
 import Footer from './components/Footer'
 import Navbar from './components/Navbar'
+import RequireAuth from './components/RequireAuth'
 import ListingDetail from './pages/ListingDetail'
 import ListingForm from './pages/ListingForm'
 import ListingsIndex from './pages/ListingsIndex'
+import Login from './pages/Login'
+import Signup from './pages/Signup'
 
 function AppLayout() {
   const [searchTerm, setSearchTerm] = useState('')
@@ -15,9 +18,18 @@ function AppLayout() {
       <main className="mx-auto w-full max-w-[1440px] flex-1 px-5 pb-14 pt-8 sm:px-8 lg:px-12">
         <Routes>
           <Route path="/" element={<ListingsIndex searchTerm={searchTerm} />} />
-          <Route path="/listings/new" element={<ListingForm />} />
-          <Route path="/listings/:id/edit" element={<ListingForm />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/signup" element={<Signup />} />
+          <Route
+            path="/listings/new"
+            element={<RequireAuth><ListingForm /></RequireAuth>}
+          />
+          <Route
+            path="/listings/:id/edit"
+            element={<RequireAuth><ListingForm /></RequireAuth>}
+          />
           <Route path="/listings/:id" element={<ListingDetail />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>
       <Footer />

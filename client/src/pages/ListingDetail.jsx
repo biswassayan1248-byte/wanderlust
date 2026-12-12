@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { ArrowLeft, MapPin, Star, Trash2 } from 'lucide-react'
 import api from '../api'
+import useAuth from '../context/useAuth'
 
 const getErrorMessage = (error, fallback) =>
   error.response?.data?.error || error.message || fallback
@@ -9,8 +10,8 @@ const getErrorMessage = (error, fallback) =>
 function ListingDetail() {
   const { id } = useParams()
   const navigate = useNavigate()
+  const { user, loading: authLoading } = useAuth()
   const [listing, setListing] = useState(null)
-  const [user, setUser] = useState(null)
   const [loadedId, setLoadedId] = useState(null)
   const [error, setError] = useState('')
   const [review, setReview] = useState({ rating: '5', comment: '' })
@@ -41,14 +42,6 @@ function ListingDetail() {
           setError(getErrorMessage(requestError, 'Could not load this listing.'))
           setLoadedId(id)
         }
-      })
-
-    api.get('/users/me')
-      .then(({ data }) => {
-        if (active) setUser(data?.user || null)
-      })
-      .catch(() => {
-        if (active) setUser(null)
       })
 
     return () => {
@@ -140,7 +133,7 @@ function ListingDetail() {
             {location || 'Location not specified'}
           </p>
         </div>
-        {isOwner && (
+        {!authLoading && isOwner && (
           <div className="flex gap-2">
             <Link
               to={`/listings/${id}/edit`}
@@ -198,7 +191,9 @@ function ListingDetail() {
       <section className="border-t border-slate-200 py-8" aria-labelledby="reviews-heading">
         <h2 id="reviews-heading" className="text-2xl font-semibold text-slate-900">Guest reviews</h2>
 
-        {user ? (
+        {authLoading ? (
+          <p className="mt-4 text-sm text-slate-500">Checking your session…</p>
+        ) : user ? (
           <form onSubmit={handleReviewSubmit} className="mt-6 max-w-2xl rounded-2xl border border-slate-200 p-5">
             <h3 className="text-base font-semibold text-slate-900">Share your experience</h3>
             <div className="mt-4 grid gap-4 sm:grid-cols-[150px_1fr]">
@@ -239,12 +234,10 @@ function ListingDetail() {
           </form>
         ) : (
           <p className="mt-4 text-sm text-slate-600">
-            <a href="http://localhost:5000/user/login" className="font-semibold text-slate-900 underline">Log in</a>
+            <Link to="/login" className="font-semibold text-slate-900 underline">Log in</Link>
             {' '}to leave a review.
           </p>
         )}
-
-        {reviewError && !user && <p role="alert" className="mt-3 text-sm text-rose-700">{reviewError}</p>}
 
         {reviews.length ? (
           <div className="mt-7 grid gap-4 md:grid-cols-2">

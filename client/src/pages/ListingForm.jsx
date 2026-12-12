@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { ArrowLeft, ImagePlus } from 'lucide-react'
 import api from '../api'
+import useAuth from '../context/useAuth'
 
 const getErrorMessage = (error, fallback) =>
   error.response?.data?.error || error.message || fallback
@@ -18,11 +19,11 @@ function ListingForm() {
   const { id } = useParams()
   const isEdit = Boolean(id)
   const navigate = useNavigate()
+  const { user } = useAuth()
   const [listing, setListing] = useState(emptyListing)
   const [listingOwner, setListingOwner] = useState(null)
   const [imageFile, setImageFile] = useState(null)
   const [currentImage, setCurrentImage] = useState('')
-  const [user, setUser] = useState(null)
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
@@ -32,31 +33,25 @@ function ListingForm() {
     const loadForm = async () => {
       setLoading(true)
       setError('')
-      const currentUserRequest = api.get('/users/me')
-        .then(({ data }) => data?.user || null)
-        .catch(() => null)
-
+      if (!isEdit) {
+        setLoading(false)
+        return
+      }
       try {
-        const [currentUser, listingResponse] = await Promise.all([
-          currentUserRequest,
-          isEdit ? api.get(`/listings/${id}`) : Promise.resolve(null),
-        ])
+        const { data } = await api.get(`/listings/${id}`)
         if (!active) return
 
-        setUser(currentUser)
-        if (isEdit) {
-          if (!listingResponse?.data?.listing) throw new Error('The listing response was incomplete.')
-          const item = listingResponse.data.listing
-          setListing({
-            title: item.title || '',
-            description: item.description || '',
-            price: item.price ?? '',
-            location: item.location || '',
-            country: item.country || '',
-          })
-          setListingOwner(item.owner || null)
-          setCurrentImage(item.image?.url || '')
-        }
+        if (!data?.listing) throw new Error('The listing response was incomplete.')
+        const item = data.listing
+        setListing({
+          title: item.title || '',
+          description: item.description || '',
+          price: item.price ?? '',
+          location: item.location || '',
+          country: item.country || '',
+        })
+        setListingOwner(item.owner || null)
+        setCurrentImage(item.image?.url || '')
       } catch (requestError) {
         if (active) setError(getErrorMessage(requestError, 'Could not load this listing.'))
       } finally {
@@ -124,9 +119,9 @@ function ListingForm() {
       <section className="mx-auto max-w-xl rounded-2xl border border-slate-200 p-8 text-center">
         <h1 className="text-2xl font-semibold text-slate-900">Log in to continue</h1>
         <p className="mt-2 text-sm text-slate-600">You need an account to {isEdit ? 'edit this listing' : 'create a listing'}.</p>
-        <a href="http://localhost:5000/user/login" className="mt-5 inline-flex rounded-full bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white no-underline">
+        <Link to="/login" className="mt-5 inline-flex rounded-full bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white no-underline">
           Log in
-        </a>
+        </Link>
       </section>
     )
   }

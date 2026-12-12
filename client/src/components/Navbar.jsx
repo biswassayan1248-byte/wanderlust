@@ -1,11 +1,22 @@
 import { useState } from 'react'
 import { Globe2, Menu, Search, X } from 'lucide-react'
 import { Link } from 'react-router-dom'
-
-const backendBaseUrl = 'http://localhost:5000'
+import useAuth from '../context/useAuth'
 
 function Navbar({ searchTerm, onSearchChange }) {
   const [menuOpen, setMenuOpen] = useState(false)
+  const [logoutError, setLogoutError] = useState('')
+  const { user, loading, logout } = useAuth()
+
+  const handleLogout = async () => {
+    setLogoutError('')
+    try {
+      await logout()
+      setMenuOpen(false)
+    } catch (error) {
+      setLogoutError(error.response?.data?.error || 'Unable to log out. Please try again.')
+    }
+  }
 
   return (
     <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur">
@@ -41,20 +52,33 @@ function Navbar({ searchTerm, onSearchChange }) {
           >
             Create listing
           </Link>
-          <div className="ml-1 flex items-center gap-1 rounded-full border border-slate-200 p-1 shadow-sm">
-            <a
-              href={`${backendBaseUrl}/user/login`}
-              className="rounded-full px-3 py-2 text-sm font-medium text-slate-700 no-underline transition hover:bg-slate-100"
-            >
-              Log in
-            </a>
-            <a
-              href={`${backendBaseUrl}/user/`}
-              className="rounded-full bg-slate-900 px-4 py-2 text-sm font-semibold text-white no-underline transition hover:bg-slate-700"
-            >
-              Sign up
-            </a>
-          </div>
+          {!loading && (user ? (
+            <div className="ml-1 flex items-center gap-2 rounded-full border border-slate-200 p-1 shadow-sm">
+              <span className="px-3 text-sm font-semibold text-slate-700">@{user.username}</span>
+              <button
+                type="button"
+                onClick={handleLogout}
+                className="rounded-full bg-slate-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-slate-700"
+              >
+                Log out
+              </button>
+            </div>
+          ) : (
+            <div className="ml-1 flex items-center gap-1 rounded-full border border-slate-200 p-1 shadow-sm">
+              <Link
+                to="/login"
+                className="rounded-full px-3 py-2 text-sm font-medium text-slate-700 no-underline transition hover:bg-slate-100"
+              >
+                Log in
+              </Link>
+              <Link
+                to="/signup"
+                className="rounded-full bg-slate-900 px-4 py-2 text-sm font-semibold text-white no-underline transition hover:bg-slate-700"
+              >
+                Sign up
+              </Link>
+            </div>
+          ))}
         </nav>
 
         <button
@@ -76,19 +100,41 @@ function Navbar({ searchTerm, onSearchChange }) {
           >
             Create listing
           </Link>
-          <a
-            href={`${backendBaseUrl}/user/login`}
-            className="block rounded-lg px-3 py-3 text-sm font-semibold text-slate-700 no-underline hover:bg-slate-50"
-          >
-            Log in
-          </a>
-          <a
-            href={`${backendBaseUrl}/user/`}
-            className="block rounded-lg px-3 py-3 text-sm font-semibold text-slate-700 no-underline hover:bg-slate-50"
-          >
-            Sign up
-          </a>
+          {!loading && (user ? (
+            <>
+              <p className="px-3 py-3 text-sm font-semibold text-slate-700">@{user.username}</p>
+              <button
+                type="button"
+                onClick={handleLogout}
+                className="block w-full rounded-lg px-3 py-3 text-left text-sm font-semibold text-slate-700 hover:bg-slate-50"
+              >
+                Log out
+              </button>
+            </>
+          ) : (
+            <>
+              <Link
+                to="/login"
+                onClick={() => setMenuOpen(false)}
+                className="block rounded-lg px-3 py-3 text-sm font-semibold text-slate-700 no-underline hover:bg-slate-50"
+              >
+                Log in
+              </Link>
+              <Link
+                to="/signup"
+                onClick={() => setMenuOpen(false)}
+                className="block rounded-lg px-3 py-3 text-sm font-semibold text-slate-700 no-underline hover:bg-slate-50"
+              >
+                Sign up
+              </Link>
+            </>
+          ))}
         </nav>
+      )}
+      {logoutError && (
+        <p role="alert" className="border-t border-rose-100 bg-rose-50 px-5 py-2 text-center text-sm text-rose-800">
+          {logoutError}
+        </p>
       )}
     </header>
   )
